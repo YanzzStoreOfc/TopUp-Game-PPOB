@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Convert Any Currency Instantly | Top Up Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        * { 
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        .method-card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(30, 27, 75, 0.6) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            border-radius: 0.75rem;
+            padding: 0.75rem 0.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .method-card:active {
+            transform: scale(0.98);
+            background: rgba(139, 92, 246, 0.3);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #10b981 !important;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .back-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 8px;
+        }
+        .back-btn:active {
+            opacity: 0.7;
+        }
+        .tab-btn {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #8b5cf6, #ec489a);
+            color: white;
+        }
+        .tab-btn:not(.active) {
+            background: rgba(0,0,0,0.5);
+            color: #9ca3af;
+        }
+        .quick-amount {
+            padding: 0.25rem 0;
+            font-size: 0.7rem;
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+        .quick-amount:active {
+            transform: scale(0.95);
+        }
+        .method-icon-wrapper {
+            background: rgba(255,255,255,0.08);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin: 0 auto 6px;
+        }
+        .riwayat-item {
+            transition: all 0.1s;
+        }
+        .riwayat-item:active {
+            background: rgba(139, 92, 246, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1b4b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8b5cf6;
+            border-radius: 10px;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.5;
+        }
+        .qris-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 15px 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .game-card i {
+            font-size: 30px;
+            color: #8b5cf6;
+        }
+        .game-card span {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .game-card:active {
+            background: rgba(139, 92, 246, 0.2);
+            transform: scale(0.98);
+        }
+        
+        .paket-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+        .paket-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 12px 5px;
+            color: white;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.4;
+            text-align: center;
+        }
+        .paket-btn:active {
+            background: rgba(139, 92, 246, 0.3);
+            transform: scale(0.98);
+        }
+        .paket-btn.selected {
+            background: linear-gradient(135deg, #8b5cf6, #ec489a);
+            color: white;
+            font-weight: 600;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+        
+        /* Style input - ukuran SAMA UNTUK SEMUA (convert & top up game) */
+        label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #9ca3af;
+            margin: 12px 0 4px;
+        }
+        label i {
+            color: #8b5cf6;
+            width: 20px;
+        }
+        
+        /* Ukuran input standar untuk semua kolom - sama dengan convert saldo */
+        input, .readonly-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        /* Khusus untuk kolom input di halaman convert yang menggunakan class tailwind, 
+           kita override agar konsisten dengan style di atas */
+        #convertPage input {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+        .readonly-input {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: rgba(139, 92, 246, 0.5);
+            color: #c084fc;
+            font-weight: 600;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #ec489a);
+            color: white;
+        }
+        .btn-primary:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.5);
+        }
+        .btn-verify {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+        .btn-verify:active {
+            transform: scale(0.96);
+        }
+        
+        .payment-status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            display: none;
+            text-align: left;
+        }
+        .payment-status.show {
+            display: block;
+        }
+        .payment-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .payment-icon {
+            font-size: 20px;
+        }
+        .payment-text {
+            font-size: 13px;
+            color: #ffffff;
+        }
+        .payment-details {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+        
+        .message {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            color: #fca5a5;
+            font-size: 13px;
+            display: none;
+        }
+        .message.show {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #c084fc;
+            margin: 15px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title i {
+            font-size: 14px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Memastikan semua input di halaman top up game memiliki ukuran yang sama */
+        #topupGamePage input {
+            padding: 12px 16px;
+            font-size: 14px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 10px;
+            color: white;
+        }
+        
+        /* Untuk kolom nominal display */
+        #topupGamePage .readonly-input {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="max-w-3xl w-full mx-auto">
+        <!-- ==================== HALAMAN UTAMA ==================== -->
+        <div id="homePage" class="page active">
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center gap-2 bg-purple-900/60 px-6 py-3 rounded-3xl border border-purple-500/30">
+                    <i class="fas fa-exchange-alt text-2xl text-yellow-400"></i>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        Convert Any Currency Instantly & Top Up Game
+                    </h1>
+                    <i class="fas fa-gamepad text-purple-400"></i>
+                </div>
+                <p class="text-gray-400 text-sm mt-3 tracking-wide">
+                    Transaksi Instant | fee 0% | Amanah & Terpercaya
+                </p>
+            </div>
+
+            <div class="glass-card p-4">
+                <!-- Menu Utama: Convert & Top Up Game -->
+                <div class="flex gap-2 mb-4 bg-black/40 p-1 rounded-lg">
+                    <div id="tabConvert" class="tab-btn active flex-1">
+                        <i class="fas fa-exchange-alt mr-1 text-xs"></i> Convert Saldo
+                    </div>
+                    <div id="tabTopupGame" class="tab-btn flex-1">
+                        <i class="fas fa-gamepad mr-1 text-xs"></i> Top Up Game
+                    </div>
+                </div>
+
+                <!-- Konten Convert Saldo -->
+                <div id="convertContent">
+                    <div class="section-title">
+                        <i class="fas fa-wallet"></i> Pilih Metode Convert
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="method-card text-center" onclick="goToConvert('OVO', 'ewallet')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-mobile-alt text-2xl text-purple-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">OVO</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('DANA', 'ewallet')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-wallet text-2xl text-blue-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">DANA</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('GoPay', 'ewallet')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-motorcycle text-2xl text-green-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">GoPay</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('ShopeePay', 'ewallet')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-shop text-2xl text-orange-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">ShopeePay</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('LinkAja', 'ewallet')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-link text-2xl text-cyan-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">LinkAja</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('iSaku', 'ewallet')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-cloud text-2xl text-indigo-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">iSaku</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('BCA', 'bank')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-university text-2xl text-blue-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">BCA</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('Mandiri', 'bank')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-university text-2xl text-blue-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">Mandiri</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('BRI', 'bank')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-university text-2xl text-blue-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">BRI</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('BNI', 'bank')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-university text-2xl text-blue-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">BNI</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('CIMB Niaga', 'bank')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-chart-line text-2xl text-red-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">CIMB</p>
+                        </div>
+                        <div class="method-card text-center" onclick="goToConvert('Permata', 'bank')">
+                            <div class="method-icon-wrapper">
+                                <i class="fas fa-gem text-2xl text-yellow-400"></i>
+                            </div>
+                            <p class="text-white text-sm font-semibold mt-1">Permata</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-purple-900/40 rounded-lg">
+                        <div class="flex justify-between items-center gap-2 text-xs">
+                            <span class="text-gray-300"><i class="fas fa-bolt text-yellow-500"></i> Real-time</span>
+                            <span class="text-gray-300"><i class="fas fa-shield-alt text-purple-400"></i> Secure</span>
+                            <span class="text-gray-300"><i class="fas fa-headset text-blue-400"></i> Support 24/7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Konten Top Up Game -->
+                <div id="topupGameContent" style="display: none;">
+                    <div class="section-title">
+                        <i class="fas fa-gamepad"></i> Pilih Game
+                    </div>
+                    <div class="game-grid">
+                        <div class="game-card" onclick="pilihGame('Free Fire')">
+                            <i class="fas fa-fire"></i>
+                            <span>Free Fire</span>
+                        </div>
+                        <div class="game-card" onclick="pilihGame('Mobile Legends')">
+                            <i class="fas fa-skull"></i>
+                            <span>Mobile Legends</span>
+                        </div>
+                        <div class="game-card" onclick="pilihGame('PUBG Mobile')">
+                            <i class="fas fa-crosshairs"></i>
+                            <span>PUBG Mobile</span>
+                        </div>
+                        <div class="game-card" onclick="pilihGame('Roblox')">
+                            <i class="fas fa-cube"></i>
+                            <span>Roblox</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="glass-card p-3 mt-3">
+                <h3 class="text-white text-xs font-semibold mb-2">
+                    <i class="fas fa-history text-gray-400 mr-1"></i> Activity History
+                </h3>
+                <div id="recentTransactions" class="space-y-1 max-h-28 overflow-y-auto">
+                    <p class="text-gray-500 text-[10px] text-center py-2">✨ No activity yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN CONVERT ==================== -->
+        <div id="convertPage" class="page">
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-4 pb-2 border-b border-purple-500/30">
+                    <div class="back-btn" onclick="backToHome()">
+                        <i class="fas fa-arrow-left text-white text-lg"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-purple-500/20 p-2 rounded-lg">
+                            <i id="methodIcon" class="text-xl"></i>
+                        </div>
+                        <h2 id="methodTitle" class="text-lg font-bold text-white">Convert to</h2>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label><i class="fas fa-phone mr-1"></i> <span id="fieldLabel">Account Number</span></label>
+                        <input type="text" id="accountNumber" placeholder="Masukkan nomor tujuan">
+                        <p class="text-gray-500 text-[10px] mt-1" id="fieldHint"></p>
+                    </div>
+                    <div>
+                        <label><i class="fas fa-money-bill-wave mr-1"></i> Amount to Convert</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">Rp</span>
+                            <input type="number" id="convertAmount" class="pl-7">
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 mt-2">
+                            <button onclick="setAmount(25000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">25k</button>
+                            <button onclick="setAmount(50000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">50k</button>
+                            <button onclick="setAmount(100000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">100k</button>
+                            <button onclick="setAmount(200000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">200k</button>
+                            <button onclick="setAmount(500000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">500k</button>
+                            <button onclick="setAmount(1000000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">1 Jt</button>
+                            <button onclick="setAmount(2500000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">2.5 Jt</button>
+                            <button onclick="setAmount(5000000)" class="quick-amount bg-gray-800 hover:bg-purple-600 text-white text-[10px] py-1.5 rounded">5 Jt</button>
+                        </div>
+                    </div>
+                    <div class="bg-purple-900/30 rounded-lg p-3">
+                        <div class="flex justify-between mb-1"><span class="text-gray-400 text-xs">Amount</span><span class="text-white font-bold" id="displayAmount">Rp 0</span></div>
+                        <div class="flex justify-between mb-1"><span class="text-gray-400 text-xs">Converted Amount</span><span class="text-green-400 font-bold" id="displayReceived">Rp 0</span></div>
+                        <div class="flex justify-between mb-1"><span class="text-gray-400 text-xs">Exchange Fee</span><span class="text-green-400 font-bold">Rp 0</span></div>
+                        <div class="border-t border-purple-500/30 my-1"></div>
+                        <div class="flex justify-between"><span class="text-white font-bold">Total Payment</span><span class="text-yellow-400 font-bold text-lg" id="totalPayment">Rp 0</span></div>
+                    </div>
+                    
+                    <button id="convertButton" class="btn btn-primary">
+                        <i class="fas fa-exchange-alt"></i> Start Convert
+                    </button>
+
+                    <div class="message" id="convertMessage"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN TOP UP GAME ==================== -->
+        <div id="topupGamePage" class="page">
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-4 pb-2 border-b border-purple-500/30">
+                    <div class="back-btn" onclick="backToHomeFromGame()">
+                        <i class="fas fa-arrow-left text-white text-lg"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-purple-500/20 p-2 rounded-lg">
+                            <i class="fas fa-gamepad text-purple-400 text-xl"></i>
+                        </div>
+                        <h2 id="gameTitle" class="text-lg font-bold text-white">Top Up Game</h2>
+                    </div>
+                </div>
+                
+                <div id="fieldUserId">
+                    <label><i class="fas fa-id-card"></i> User ID</label>
+                    <input type="text" id="userId" placeholder="Masukkan User ID (contoh: 12345678)">
+                </div>
+                <div id="fieldUsername" class="hidden">
+                    <label><i class="fas fa-user"></i> Username Roblox</label>
+                    <input type="text" id="usernameInput" placeholder="Masukkan username Roblox">
+                </div>
+                
+                <div id="paketWrapper"></div>
+                
+                <label><i class="fas fa-tag"></i> Nominal (Rp)</label>
+                <div class="readonly-input" id="nominalDisplay">0</div>
+                
+                <button class="btn btn-primary" id="lanjutBtn">
+                    <i class="fas fa-arrow-right"></i> Lanjut ke Pembayaran
+                </button>
+                
+                <div class="message" id="gameMessage"></div>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN PEMBAYARAN ==================== -->
+        <div id="paymentPage" class="page">
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-4 pb-2 border-b border-purple-500/30">
+                    <div class="back-btn" onclick="backToPrevious()">
+                        <i class="fas fa-arrow-left text-white text-lg"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-purple-500/20 p-2 rounded-lg">
+                            <i class="fas fa-qrcode text-purple-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-white">QRIS Payment</h2>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-900/30 rounded-lg p-3 text-center mb-3">
+                    <p class="text-yellow-400 font-bold text-xl" id="paymentNominal">Rp0</p>
+                    <p class="text-gray-400 text-xs">Total Pembayaran</p>
+                </div>
+                
+                <div class="text-center mb-3">
+                    <img src="qris.png" alt="QRIS" class="qris-image" style="width: 200px; margin: 0 auto; border-radius: 12px; border: 2px solid #8b5cf6;">
+                    <p class="text-gray-400 text-[10px] mt-2">Scan menggunakan OVO, DANA, GoPay, atau M-Banking</p>
+                </div>
+                
+                <button class="btn btn-verify" id="verifyGamePaymentBtn">
+                    <i class="fas fa-check-circle"></i> Verifikasi Pembayaran
+                </button>
+                
+                <div class="payment-status" id="paymentStatus">
+                    <div class="payment-info">
+                        <div class="payment-icon"><i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i></div>
+                        <div class="payment-text">Pembayaran belum diverifikasi</div>
+                    </div>
+                    <div class="payment-details" id="paymentDetails">Transaksi belum dilakukan. Pastikan Anda telah melakukan pembayaran.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA PAKET ====================
+        const paketData = {
+            'Free Fire': [
+                { name: '12 DM', price: 2000 },
+                { name: '50 DM', price: 7000 },
+                { name: '70 DM', price: 9000 },
+                { name: '100 DM', price: 14000 },
+                { name: '140 DM', price: 18000 },
+                { name: '210 DM', price: 28000 },
+                { name: '355 DM', price: 46000 },
+                { name: '500 DM', price: 65000 },
+                { name: '720 DM', price: 88000 },
+                { name: '860 DM', price: 106000 },
+                { name: '1075 DM', price: 132000 },
+                { name: '1700 DM', price: 185000 }
+            ],
+            'Mobile Legends': [
+                { name: '3 DM', price: 1200 },
+                { name: '5 DM', price: 1600 },
+                { name: '12 DM (11+1)', price: 3300 },
+                { name: '19 DM (17+2)', price: 5200 },
+                { name: '28 DM (25+3)', price: 7700 },
+                { name: '36 DM (33+3)', price: 9700 },
+                { name: '44 DM (40+4)', price: 11300 },
+                { name: '56 DM (51+5)', price: 14500 },
+                { name: '59 DM (53+6)', price: 15000 },
+                { name: '74 DM (69+5)', price: 19000 },
+                { name: '86 DM (78+8)', price: 22300 },
+                { name: '85 DM (77+8)', price: 22400 },
+                { name: '100 DM', price: 25900 },
+                { name: '1X Weekly Pass', price: 27400 },
+                { name: '112 DM (102+10)', price: 29200 },
+                { name: '144 DM (130+14)', price: 37600 },
+                { name: '172 DM (156+16)', price: 43900 },
+                { name: '170 DM (154+16)', price: 44300 },
+                { name: '185 DM (167+18)', price: 47300 },
+                { name: '2X Weekly Pass', price: 55200 },
+                { name: '222 DM (200+22)', price: 56600 },
+                { name: '229 DM (207+22)', price: 59500 },
+                { name: '240 DM (217+23)', price: 62200 }
+            ],
+            'PUBG Mobile': [
+                { name: '6 UC', price: 2000 },
+                { name: '36 UC', price: 9000 },
+                { name: '60 UC', price: 14000 },
+                { name: '90 UC', price: 19000 },
+                { name: '120 UC', price: 24000 },
+                { name: '150 UC', price: 29000 },
+                { name: '300 UC', price: 59000 },
+                { name: '325 UC', price: 62000 },
+                { name: '660 UC', price: 118000 },
+                { name: '720 UC', price: 125000 },
+                { name: '840 UC', price: 146000 },
+                { name: '1000 UC', price: 170000 }
+            ],
+            'Roblox': [
+                { name: '100 +10 RBX', price: 9000 },
+                { name: '155 +15 RBX', price: 12000 },
+                { name: '200 +30 RBX', price: 14000 },
+                { name: '300 +60 RBX', price: 19000 },
+                { name: '400 +78 RBX', price: 24000 },
+                { name: '500 +50 RBX', price: 29000 },
+                { name: '600 +60 RBX', price: 34000 },
+                { name: '700 +45 RBX', price: 39000 },
+                { name: '800 +50 RBX', price: 49000 },
+                { name: '900 +65 RBX', price: 59000 },
+                { name: '1000 +99 RBX', price: 69000 },
+                { name: '1050 +100 RBX', price: 84000 },
+                { name: '1100 +100 RBX', price: 94000 },
+                { name: '1300 +150 RBX', price: 99000 }
+            ]
+        };
+
+        let currentGame = '';
+        let selectedPaket = null;
+        let transaksiNominal = 0;
+        let currentMethod = '';
+        let currentType = '';
+        let isFromConvert = false;
+
+        const rates = { 'OVO': 1.00, 'DANA': 1.00, 'GoPay': 1.00, 'ShopeePay': 1.00, 'LinkAja': 1.00, 'iSaku': 1.00, 'BCA': 1.00, 'Mandiri': 1.00, 'BRI': 1.00, 'BNI': 1.00, 'CIMB Niaga': 1.00, 'Permata': 1.00 };
+        
+        const icons = {
+            'OVO': 'fas fa-mobile-alt text-purple-400', 'DANA': 'fas fa-wallet text-blue-400', 'GoPay': 'fas fa-motorcycle text-green-400',
+            'ShopeePay': 'fas fa-shop text-orange-400', 'LinkAja': 'fas fa-link text-cyan-400', 'iSaku': 'fas fa-cloud text-indigo-400',
+            'BCA': 'fas fa-university text-blue-400', 'Mandiri': 'fas fa-university text-blue-400', 'BRI': 'fas fa-university text-blue-400',
+            'BNI': 'fas fa-university text-blue-400', 'CIMB Niaga': 'fas fa-chart-line text-red-400', 'Permata': 'fas fa-gem text-yellow-400'
+        };
+        
+        const fieldLabels = {
+            'OVO': 'OVO Number', 'DANA': 'DANA Number', 'GoPay': 'GoPay Number', 'ShopeePay': 'ShopeePay Number',
+            'LinkAja': 'LinkAja Number', 'iSaku': 'iSaku Number', 'BCA': 'BCA Account Number', 'Mandiri': 'Mandiri Account Number',
+            'BRI': 'BRI Account Number', 'BNI': 'BNI Account Number', 'CIMB Niaga': 'CIMB Account Number', 'Permata': 'Permata Account Number'
+        };
+        
+        const fieldHints = {
+            'OVO': 'Enter your OVO registered phone number', 'DANA': 'Enter your DANA registered phone number',
+            'GoPay': 'Enter your GoPay registered phone number', 'ShopeePay': 'Enter your ShopeePay registered phone number',
+            'LinkAja': 'Enter your LinkAja registered phone number', 'iSaku': 'Enter your iSaku registered phone number',
+            'BCA': 'Enter your BCA account number', 'Mandiri': 'Enter your Mandiri account number', 'BRI': 'Enter your BRI account number',
+            'BNI': 'Enter your BNI account number', 'CIMB Niaga': 'Enter your CIMB Niaga account number', 'Permata': 'Enter your Permata account number'
+        };
+        
+        function showMessage(element, text, isError = true) {
+            if (!element) return;
+            element.textContent = text;
+            element.classList.add('show');
+            if (isError) {
+                setTimeout(() => { element.classList.remove('show'); }, 4000);
+            }
+        }
+        
+        // Tab switching
+        document.getElementById('tabConvert').onclick = () => {
+            document.getElementById('tabConvert').classList.add('active');
+            document.getElementById('tabTopupGame').classList.remove('active');
+            document.getElementById('convertContent').style.display = 'block';
+            document.getElementById('topupGameContent').style.display = 'none';
+        };
+        
+        document.getElementById('tabTopupGame').onclick = () => {
+            document.getElementById('tabTopupGame').classList.add('active');
+            document.getElementById('tabConvert').classList.remove('active');
+            document.getElementById('convertContent').style.display = 'none';
+            document.getElementById('topupGameContent').style.display = 'block';
+        };
+        
+        function goToConvert(method, type) {
+            currentMethod = method;
+            currentType = type;
+            isFromConvert = true;
+            
+            document.getElementById('methodTitle').innerHTML = `Convert to ${method}`;
+            document.getElementById('methodIcon').className = icons[method] + ' text-xl';
+            document.getElementById('fieldLabel').innerHTML = fieldLabels[method];
+            document.getElementById('fieldHint').innerHTML = `<i class="fas fa-info-circle"></i> ${fieldHints[method]}`;
+            document.getElementById('accountNumber').value = '';
+            document.getElementById('convertAmount').value = '';
+            document.getElementById('displayAmount').innerHTML = 'Rp 0';
+            document.getElementById('displayReceived').innerHTML = 'Rp 0';
+            document.getElementById('totalPayment').innerHTML = 'Rp 0';
+            document.getElementById('convertMessage').classList.remove('show');
+            
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('convertPage').classList.add('active');
+        }
+        
+        function setAmount(amount) {
+            document.getElementById('convertAmount').value = amount;
+            updateTotal();
+        }
+        
+        function updateTotal() {
+            const amount = parseFloat(document.getElementById('convertAmount').value) || 0;
+            const rate = rates[currentMethod] || 1;
+            const received = amount * rate;
+            document.getElementById('displayAmount').innerHTML = `Rp ${amount.toLocaleString('id-ID')}`;
+            document.getElementById('displayReceived').innerHTML = `Rp ${Math.round(received).toLocaleString('id-ID')}`;
+            document.getElementById('totalPayment').innerHTML = `Rp ${amount.toLocaleString('id-ID')}`;
+        }
+        
+        document.getElementById('convertAmount')?.addEventListener('input', updateTotal);
+        
+        document.getElementById('convertButton')?.addEventListener('click', () => {
+            const accountNumber = document.getElementById('accountNumber').value.trim();
+            const amount = parseFloat(document.getElementById('convertAmount').value);
+            const messageEl = document.getElementById('convertMessage');
+
+            if (!accountNumber) {
+                showMessage(messageEl, 'Masukkan nomor tujuan terlebih dahulu.', true);
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showMessage(messageEl, 'Masukkan nominal convert terlebih dahulu.', true);
+                return;
+            }
+
+            messageEl.classList.remove('show');
+
+            transaksiNominal = amount;
+            document.getElementById('paymentNominal').innerText = 'Rp' + amount.toLocaleString('id-ID');
+            document.getElementById('convertPage').classList.remove('active');
+            document.getElementById('paymentPage').classList.add('active');
+            isFromConvert = true;
+        });
+        
+        document.getElementById('accountNumber')?.addEventListener('input', () => document.getElementById('convertMessage').classList.remove('show'));
+        document.getElementById('convertAmount')?.addEventListener('input', () => document.getElementById('convertMessage').classList.remove('show'));
+        
+        function pilihGame(game) {
+            currentGame = game;
+            isFromConvert = false;
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('topupGamePage').classList.add('active');
+            document.getElementById('gameTitle').innerHTML = `<i class="fas fa-dice-d6"></i> Top Up ${game}`;
+            
+            if (game === 'Roblox') {
+                document.getElementById('fieldUserId').classList.add('hidden');
+                document.getElementById('fieldUsername').classList.remove('hidden');
+                document.getElementById('userId').value = '';
+            } else {
+                document.getElementById('fieldUserId').classList.remove('hidden');
+                document.getElementById('fieldUsername').classList.add('hidden');
+                document.getElementById('usernameInput').value = '';
+            }
+            
+            const pakets = paketData[game];
+            let html = `<div class="section-title"><i class="fas fa-gem"></i> Pilih Paket</div>`;
+            html += `<div class="paket-container" id="paketContainer">`;
+            pakets.forEach((p, idx) => {
+                html += `<div class="paket-btn" data-index="${idx}" data-price="${p.price}" data-name="${p.name}">${p.name}<br>Rp${p.price.toLocaleString('id-ID')}</div>`;
+            });
+            html += `</div>`;
+            document.getElementById('paketWrapper').innerHTML = html;
+            
+            document.querySelectorAll('#paketContainer .paket-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#paketContainer .paket-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const price = parseInt(this.getAttribute('data-price'));
+                    const name = this.getAttribute('data-name');
+                    selectedPaket = { name, price };
+                    document.getElementById('nominalDisplay').innerText = 'Rp' + price.toLocaleString('id-ID');
+                });
+            });
+            
+            selectedPaket = null;
+            document.getElementById('nominalDisplay').innerText = '0';
+        }
+        
+        document.getElementById('lanjutBtn')?.addEventListener('click', () => {
+            const gameMessage = document.getElementById('gameMessage');
+            
+            if (currentGame === 'Roblox') {
+                if (!document.getElementById('usernameInput').value.trim()) {
+                    showMessage(gameMessage, 'Masukkan username Roblox terlebih dahulu.', true);
+                    return;
+                }
+            } else {
+                if (!document.getElementById('userId').value.trim()) {
+                    showMessage(gameMessage, 'Masukkan User ID terlebih dahulu.', true);
+                    return;
+                }
+            }
+            if (!selectedPaket) {
+                showMessage(gameMessage, 'Pilih paket terlebih dahulu.', true);
+                return;
+            }
+            
+            gameMessage.classList.remove('show');
+            
+            transaksiNominal = selectedPaket.price;
+            document.getElementById('paymentNominal').innerText = 'Rp' + transaksiNominal.toLocaleString('id-ID');
+            document.getElementById('topupGamePage').classList.remove('active');
+            document.getElementById('paymentPage').classList.add('active');
+        });
+        
+        document.getElementById('verifyGamePaymentBtn')?.addEventListener('click', () => {
+            const btn = document.getElementById('verifyGamePaymentBtn');
+            const paymentStatusDiv = document.getElementById('paymentStatus');
+            const nominalDisplay = document.getElementById('paymentNominal').innerText;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
+            
+            setTimeout(() => {
+                paymentStatusDiv.classList.add('show');
+                paymentStatusDiv.innerHTML = `
+                    <div class="payment-info">
+                        <div class="payment-icon"><i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i></div>
+                        <div class="payment-text" style="color:#ff5555;">Pembayaran belum diverifikasi</div>
+                    </div>
+                    <div class="payment-details">
+                        Transaksi belum dilakukan. Pastikan Anda telah melakukan pembayaran sebesar ${nominalDisplay} dan klik kembali tombol verifikasi.
+                    </div>
+                `;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Pembayaran belum diverifikasi';
+            }, 2000);
+        });
+        
+        function backToPrevious() {
+            document.getElementById('paymentPage').classList.remove('active');
+            if (isFromConvert) {
+                document.getElementById('convertPage').classList.add('active');
+            } else {
+                document.getElementById('topupGamePage').classList.add('active');
+            }
+        }
+        
+        function backToHome() {
+            document.getElementById('convertPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+        }
+        
+        function backToHomeFromGame() {
+            document.getElementById('topupGamePage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+        }
+        
+        window.pilihGame = pilihGame;
+        window.goToConvert = goToConvert;
+        window.setAmount = setAmount;
+        window.backToHome = backToHome;
+        window.backToHomeFromGame = backToHomeFromGame;
+        window.backToPrevious = backToPrevious;
+    </script>
+</body>
+</html>
